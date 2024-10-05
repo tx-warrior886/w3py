@@ -9,31 +9,34 @@ def return_account():
   return { 'addr': getenv('tron'), 'key': getenv('key') }                                                                                                
                                                                                                                                                          
 def sign_tx(tx, key):                                                                                                                                    
-  sig = w3.eth.account.sign_transaction                                                                                                                  
-  return sig(tx, private_key=key)                                                                                                                        
+  return w3.eth.account.sign_transaction(tx, private_key=key)                                                                                                                        
                                                                                                                                                          
 def send_tx(signed_tx):                                                                                                                                  
-  w3.eth.send_raw_transaction(signed_tx.rawTransaction)                                                                                                  
-  return w3.to_hex(w3.keccak(signed_tx.rawTransaction))                                                                                                  
+  return w3.eth.send_raw_transaction(signed_tx.rawTransaction)                                                                                                  
                                                                                                                                                          
 def main():                                                                                                                                              
-  account = return_account()                                                                                                                             
-  nonce = w3.eth.get_transaction_count(account['addr'])                                                                                                  
-                                                                                                                                                         
+  account   = return_account()                                                                                                                             
+  nonce     = w3.eth.get_transaction_count(account['addr'])                                                                                                  
+  
+  function  = '095ea7b3'
+  address   = '0000000000000000000000001b02da8cb0d097eb8d57a175b88c7d8b47997506'
+  amount    = '0000000000000000000000000000000000000000000000000000000000989680' 
+  data      = '0x' + function + address + amount
+
   tx = {                                                                                                                                                 
-    'from': account['addr'],                                                                                                                             
-    'to': '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270',                                                                                                  
-    'value':0,                                                                                                                                           
+    'from'   : account['addr'],                                                                                                                             
+    'to'     : '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270',                                                                                                  
+    'value'  : 0,                                                                                                                                           
     'chainId': 137,                                                                                                                                      
-    'gas': 250000,                                                                                                                                       
-    'maxFeePerGas': w3.to_wei('500', 'gwei'),                                                                                                            
-    'maxPriorityFeePerGas': w3.to_wei('400', 'gwei'),                                                                                                    
-    'nonce': nonce,                                                                                                                                      
-    'data': '0x095ea7b30000000000000000000000001b02da8cb0d097eb8d57a175b88c7d8b479975060000000000000000000000000000000000000000000000000000000000989680' 
+    'gas'    : 250000,                                                                                                                                       
+    'maxFeePerGas': w3.eth.gas_price * 2,
+    'maxPriorityFeePerGas': w3.eth.max_priority_fee * 2,
+    'nonce'  : nonce,                                                                                                                                      
+    'data'   : data 
   }                                                                                                                                                      
                                                                                                                                                          
   sent = send_tx(sign_tx(tx, account['key']))                                                                                                            
-  print (f'sent: {sent}')                                                                                                                                
+  print (f'hash: {sent}')                                                                                                                                
                                                                                                                                                          
 if __name__ == '__main__':                                                                                                                               
   main()                                                                                                                                                 

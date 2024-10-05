@@ -3,8 +3,7 @@
 RPC = 'https://artio.rpc.berachain.com'
 CHAIN_ID = 80085
 
-from web3 import Web3 as w, HTTPProvider as hp
-w3 = w(hp(RPC))
+from web3 import Web3 as w, HTTPProvider as hp ; w3 = w(hp(RPC))
 
 from os import getenv
 from dotenv import load_dotenv
@@ -12,7 +11,6 @@ load_dotenv()
 KEY = getenv('TKEY')
 EOA = getenv('TRON')
 #----------------------
-
 
 ERC20_DEX = '0x0d5862FDbdd12490f9b4De54c236cff63B038074'
 NATIVE = '0x0000000000000000000000000000000000000000'
@@ -43,18 +41,14 @@ swap = dex.functions.batchSwap(
   'nonce': w3.eth.get_transaction_count(EOA)
 })
 
-w3.eth.call(swap)
+w3.eth.call(swap) # should throw if there is an issue
 
 # helpers
 def sign_tx(tx, key):
-  sig = w3.eth.account.sign_transaction
-  signed_tx = sig(tx, private_key=key)
-  return signed_tx
+  return w3.eth.account.sign_transaction(tx, private_key=key)
 
 def send_tx(signed_tx):
-  w3.eth.send_raw_transaction(signed_tx.rawTransaction)
-  tx_hash = w3.to_hex(w3.keccak(signed_tx.rawTransaction))
-  return tx_hash
+  return w3.eth.send_raw_transaction(signed_tx.rawTransaction)
 
 def main():
   ('[-] Attempting swap...')
