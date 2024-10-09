@@ -15,7 +15,7 @@ load_dotenv()
 eoa = w3.eth.account.from_key(getenv('TKEY'))                                # replace with your own set up
 
 #---------------------------------------------------------------------------------------------------------------------------------------------------------#
-# --- CONSTANTS AND CONFIGS --- - 
+# --- CONSTANTS AND CONFIGS ---
 #---------------------------------------------------------------------------------------------------------------------------------------------------------#
 PERMIT_ADDRESS  = '0x000000000022D473030F116dDEE9F6B43aC78BA3'
 USDC_ADDRESS    = '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'
@@ -111,7 +111,7 @@ hashed_permit = keccak(encode_packed(['string','bytes32','bytes32'],['\x19\x01',
 print(hashed_permit.hex())
 
 # sign the hash
-# signed_hash was deprecated in favour of signed message which can't accidently sign a transaction
+# sign_hash was deprecated in favour of sign_message which can't accidently sign a transaction
 signed_hash   = eoa.unsafe_sign_hash(hashed_permit) # for this raw example and as we have generated the hash it's safe to do
 
 #---------------------------------------------------------------------------------------------------------------------------------------------------------#
@@ -133,7 +133,7 @@ def main():
 
   to          = eoa.address
   slippage    = 0     # use something close to desired amount
-  fee         = 500   # effects the pool that address that will be calculated, check this for your case.
+  fee         = 500   # effects the pool address that will be calculated, check this for your case.
   path        = encode_packed(['address','uint24','address'], [token_in.address, fee, token_out.address])
 
   from_eoa    = True
@@ -149,11 +149,9 @@ def main():
   # --
 
   tx = { 
-         'from' : eoa.address, 'value'       : 0,                    'chainId'             : w3.eth.chain_id, 
-         'gas'  : 250000,      'maxFeePerGas': w3.eth.gas_price * 2, 'maxPriorityFeePerGas': w3.eth.max_priority_fee*2, 
-         'nonce': w3.eth.get_transaction_count(eoa.address)
- 
-       }
+    'from' : eoa.address, 'value': 0, 'chainId': w3.eth.chain_id, 'gas': 250000, 'maxFeePerGas': w3.eth.gas_price * 2, 
+    'maxPriorityFeePerGas': w3.eth.max_priority_fee*2, 'nonce': w3.eth.get_transaction_count(eoa.address) 
+  }
 
   # We can't do this approval in the same transaction when from EOA.
   approve     = approval.build_transaction(tx)
